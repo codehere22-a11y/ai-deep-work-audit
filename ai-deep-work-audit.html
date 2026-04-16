@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0d0a0a">
+<title>AI Deep Work Audit — Focus Protocol</title>
+<link href="https://fonts.googleapis.com/css2?family=Zodiak:ital,wght@0,300;0,400;0,700;1,300;1,400;1,700&family=Nacelle:wght@300;400;500&family=Berkeley+Mono&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Urbanist:wght@300;400;500;600&family=Space+Mono:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d0a0a; --s1:#141010; --s2:#1c1616; --s3:#261e1e;
+  --ink:#f5ede8; --muted:#5a4848; --muted2:#9a8880;
+  --ember:#e8623a; --emberd:rgba(232,98,58,.08); --emberm:rgba(232,98,58,.16); --emberb:rgba(232,98,58,.3);
+  --gold:#e8c46a; --goldd:rgba(232,196,106,.08); --goldm:rgba(232,196,106,.15);
+  --sage:#6aafaa; --saged:rgba(106,175,170,.08); --sagem:rgba(106,175,170,.16);
+  --border:rgba(232,98,58,.07); --border2:rgba(232,98,58,.12); --border3:rgba(232,98,58,.22);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{background:var(--bg);color:var(--ink);font-family:'Urbanist',sans-serif;min-height:100vh;overflow-x:hidden;}
+body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.018;
+  background:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") center/256px;}
+
+/* ── SCREENS ── */
+.screen{display:none;position:relative;z-index:1;min-height:100vh;}
+.screen.active{display:flex;flex-direction:column;}
+
+/* ── NAV ── */
+.topnav{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:50;background:rgba(13,10,10,.96);backdrop-filter:blur(12px);flex-shrink:0;}
+.tn-logo{font-family:'Space Mono',monospace;font-size:10px;color:var(--muted2);letter-spacing:.08em;}
+.tn-right{font-family:'Space Mono',monospace;font-size:10px;color:var(--muted);}
+
+/* ── INTRO ── */
+.intro-body{flex:1;display:flex;flex-direction:column;justify-content:center;padding:48px 24px 80px;max-width:580px;margin:0 auto;width:100%;}
+.intro-sup{font-family:'Space Mono',monospace;font-size:9px;color:var(--ember);letter-spacing:.2em;text-transform:uppercase;margin-bottom:18px;display:flex;align-items:center;gap:10px;}
+.intro-sup::before{content:'';width:24px;height:1px;background:var(--ember);opacity:.5;}
+.intro-h{font-family:'Libre Baskerville',serif;font-size:clamp(38px,9vw,66px);font-weight:400;line-height:1.0;margin-bottom:16px;letter-spacing:-.01em;}
+.intro-h em{font-style:italic;color:var(--ember);}
+.intro-sub{font-size:15px;color:var(--muted2);line-height:1.8;margin-bottom:32px;max-width:460px;}
+.intro-what{background:var(--s1);border:1px solid var(--border2);border-radius:16px;padding:20px;margin-bottom:32px;}
+.iw-label{font-family:'Space Mono',monospace;font-size:8px;color:var(--muted2);letter-spacing:.14em;text-transform:uppercase;margin-bottom:14px;}
+.iw-items{display:flex;flex-direction:column;gap:10px;}
+.iw-item{display:flex;gap:12px;font-size:13px;color:var(--muted2);line-height:1.5;}
+.iw-num{font-family:'Space Mono',monospace;font-size:11px;color:var(--ember);flex-shrink:0;margin-top:1px;}
+.iw-item strong{color:var(--ink);font-weight:500;}
+.start-btn{display:block;width:100%;padding:16px;background:var(--ember);color:white;border:none;border-radius:12px;font-size:15px;font-weight:600;font-family:'Urbanist',sans-serif;cursor:pointer;letter-spacing:.02em;transition:all .2s;}
+.start-btn:hover{background:#f07448;transform:translateY(-1px);}
+.start-btn:active{transform:scale(.98);}
+
+/* ── QUESTION ── */
+.q-screen{flex:1;display:flex;flex-direction:column;}
+.progress-bar{height:2px;background:var(--s3);flex-shrink:0;}
+.progress-fill{height:100%;background:var(--ember);transition:width .5s cubic-bezier(.4,0,.2,1);}
+.q-body{flex:1;padding:32px 24px 100px;max-width:580px;margin:0 auto;width:100%;}
+.q-meta{display:flex;align-items:center;gap:12px;margin-bottom:20px;}
+.q-section{font-family:'Space Mono',monospace;font-size:9px;color:var(--ember);letter-spacing:.14em;text-transform:uppercase;}
+.q-counter{font-family:'Space Mono',monospace;font-size:9px;color:var(--muted);}
+.q-text{font-family:'Libre Baskerville',serif;font-size:clamp(20px,5vw,28px);line-height:1.3;margin-bottom:10px;font-weight:400;}
+.q-sub{font-size:13px;color:var(--muted2);line-height:1.7;margin-bottom:28px;max-width:460px;}
+.options-list{display:flex;flex-direction:column;gap:9px;}
+.opt{background:var(--s1);border:1.5px solid var(--border);border-radius:13px;padding:14px 18px;cursor:pointer;transition:all .15s;display:flex;align-items:flex-start;gap:14px;}
+.opt:hover{border-color:var(--border2);background:var(--s2);}
+.opt:active{transform:scale(.99);}
+.opt.sel{border-color:var(--ember);background:var(--emberd);}
+.opt-dot{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--border3);flex-shrink:0;transition:all .15s;display:flex;align-items:center;justify-content:center;margin-top:2px;}
+.opt.sel .opt-dot{background:var(--ember);border-color:var(--ember);}
+.opt.sel .opt-dot::after{content:'';display:block;width:8px;height:5px;border-left:2px solid white;border-bottom:2px solid white;transform:rotate(-45deg) translateY(-1px);}
+.opt-text{font-size:14px;color:var(--ink);line-height:1.5;flex:1;}
+.opt.sel .opt-text{color:var(--ink);}
+.opt-score-hint{font-family:'Space Mono',monospace;font-size:9px;color:var(--muted);margin-top:4px;}
+.q-footer{padding:16px 24px;border-top:1px solid var(--border);background:rgba(13,10,10,.96);backdrop-filter:blur(8px);display:flex;justify-content:space-between;align-items:center;flex-shrink:0;}
+.q-back{font-family:'Space Mono',monospace;font-size:11px;color:var(--muted);cursor:pointer;padding:8px;background:none;border:none;transition:color .15s;}
+.q-back:hover{color:var(--ink);}
+.q-next{padding:12px 28px;background:var(--ember);color:white;border:none;border-radius:9px;font-size:13px;font-weight:600;font-family:'Urbanist',sans-serif;cursor:pointer;transition:all .2s;opacity:.3;pointer-events:none;}
+.q-next.ready{opacity:1;pointer-events:all;}
+.q-next.ready:hover{background:#f07448;}
+.q-next:active{transform:scale(.97);}
+
+/* ── GENERATING ── */
+.gen-screen{flex:1;display:flex;align-items:center;justify-content:center;flex-direction:column;padding:40px 24px;text-align:center;}
+.gen-pulse{width:80px;height:80px;border-radius:50%;border:2px solid var(--ember);display:flex;align-items:center;justify-content:center;margin:0 auto 28px;animation:pulse 2s ease-in-out infinite;}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(232,98,58,.4);}50%{box-shadow:0 0 0 20px rgba(232,98,58,0);}}
+.gen-inner-dot{width:24px;height:24px;border-radius:50%;background:var(--ember);animation:innerDot 1.5s ease-in-out infinite;}
+@keyframes innerDot{0%,100%{transform:scale(1);}50%{transform:scale(.6);}}
+.gen-title{font-family:'Libre Baskerville',serif;font-size:clamp(22px,5vw,32px);font-weight:400;margin-bottom:10px;}
+.gen-title em{font-style:italic;color:var(--ember);}
+.gen-status{font-family:'Space Mono',monospace;font-size:11px;color:var(--muted2);margin-top:6px;transition:opacity .3s;}
+.gen-steps{display:flex;flex-direction:column;gap:8px;margin-top:28px;text-align:left;width:100%;max-width:380px;}
+.gen-step{display:flex;align-items:center;gap:12px;font-family:'Space Mono',monospace;font-size:10px;color:var(--muted);transition:all .5s;}
+.gen-step.active{color:var(--ember);}
+.gen-step.done{color:var(--sage);}
+.gs-dot{width:8px;height:8px;border-radius:50%;background:var(--muted);flex-shrink:0;transition:all .3s;}
+.gen-step.active .gs-dot{background:var(--ember);animation:pulse 1s infinite;}
+.gen-step.done .gs-dot{background:var(--sage);}
+
+/* ── REPORT ── */
+.report-screen{flex:1;}
+.report-body{padding:28px 22px 100px;max-width:600px;margin:0 auto;}
+
+/* Report hero */
+.rpt-hero{margin-bottom:28px;}
+.rpt-eyebrow{font-family:'Space Mono',monospace;font-size:9px;color:var(--ember);letter-spacing:.18em;text-transform:uppercase;margin-bottom:12px;display:flex;align-items:center;gap:10px;}
+.rpt-eyebrow::before{content:'';width:20px;height:1px;background:var(--ember);opacity:.5;}
+.rpt-title{font-family:'Libre Baskerville',serif;font-size:clamp(28px,7vw,46px);font-weight:400;line-height:1.05;margin-bottom:10px;}
+.rpt-title em{font-style:italic;color:var(--ember);}
+.rpt-meta{font-size:13px;color:var(--muted2);line-height:1.7;}
+
+/* Score ring */
+.score-section{display:flex;align-items:center;gap:20px;background:var(--s1);border:1px solid var(--border2);border-radius:18px;padding:20px;margin-bottom:18px;}
+.score-ring-wrap{position:relative;width:100px;height:100px;flex-shrink:0;}
+.sr-svg{transform:rotate(-90deg);}
+.sr-bg{fill:none;stroke:var(--s3);stroke-width:7;}
+.sr-fill{fill:none;stroke-width:7;stroke-linecap:round;transition:stroke-dashoffset 1.5s cubic-bezier(.4,0,.2,1);}
+.sr-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;}
+.sr-num{font-family:'Libre Baskerville',serif;font-size:28px;font-weight:700;line-height:1;}
+.sr-max{font-family:'Space Mono',monospace;font-size:8px;color:var(--muted2);margin-top:2px;}
+.score-info{flex:1;}
+.si-label{font-family:'Space Mono',monospace;font-size:8px;color:var(--muted2);letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px;}
+.si-type{font-size:17px;font-weight:500;color:var(--ink);margin-bottom:6px;}
+.si-desc{font-size:13px;color:var(--muted2);line-height:1.6;}
+
+/* Dimension bars */
+.dims-card{background:var(--s1);border:1px solid var(--border);border-radius:16px;padding:18px;margin-bottom:16px;}
+.dims-title{font-family:'Space Mono',monospace;font-size:8px;color:var(--muted2);letter-spacing:.1em;text-transform:uppercase;margin-bottom:14px;}
+.dim-row{margin-bottom:12px;}
+.dim-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;}
+.dim-name{font-size:13px;color:var(--ink);}
+.dim-score{font-family:'Space Mono',monospace;font-size:10px;}
+.dim-track{height:4px;background:var(--s3);border-radius:2px;overflow:hidden;}
+.dim-fill{height:100%;border-radius:2px;transition:width 1.2s cubic-bezier(.4,0,.2,1);}
+
+/* AI content blocks */
+.ai-block{background:var(--s1);border:1px solid var(--border);border-radius:16px;padding:18px;margin-bottom:16px;}
+.ab-header{display:flex;align-items:center;gap:10px;margin-bottom:14px;}
+.ab-icon{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;}
+.ab-label{font-family:'Space Mono',monospace;font-size:8px;color:var(--muted2);letter-spacing:.1em;text-transform:uppercase;}
+.ab-content{font-size:14px;color:var(--muted2);line-height:1.8;}
+.ab-content p{margin-bottom:10px;}
+.ab-content p:last-child{margin-bottom:0;}
+.ab-content strong{color:var(--ink);font-weight:500;}
+.ab-content em{font-style:italic;color:var(--ember);}
+
+/* Protocol cards */
+.protocol-steps{display:flex;flex-direction:column;gap:10px;}
+.ps{border-radius:12px;padding:16px;}
+.ps-deep{background:var(--emberd);border:1px solid var(--emberm);}
+.ps-habit{background:var(--saged);border:1px solid var(--sagem);}
+.ps-system{background:var(--goldd);border:1px solid var(--goldm);}
+.ps-num{font-family:'Space Mono',monospace;font-size:9px;color:var(--muted2);margin-bottom:6px;}
+.ps-title{font-size:14px;font-weight:500;margin-bottom:6px;}
+.ps-deep .ps-title{color:var(--ember);}
+.ps-habit .ps-title{color:var(--sage);}
+.ps-system .ps-title{color:var(--gold);}
+.ps-body{font-size:13px;color:var(--muted2);line-height:1.6;}
+
+/* Schedule card */
+.schedule-card{background:var(--s1);border:1px solid var(--border);border-radius:16px;overflow:hidden;margin-bottom:16px;}
+.sc-header{background:var(--emberd);border-bottom:1px solid var(--emberm);padding:14px 18px;}
+.sc-title{font-family:'Space Mono',monospace;font-size:9px;color:var(--ember);letter-spacing:.1em;text-transform:uppercase;}
+.sc-rows{padding:0 18px;}
+.sc-row{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--border);}
+.sc-row:last-child{border-bottom:none;}
+.sc-time{font-family:'Space Mono',monospace;font-size:10px;color:var(--muted2);min-width:80px;flex-shrink:0;}
+.sc-block{flex:1;}
+.sc-block-name{font-size:13px;font-weight:500;}
+.sc-block-type{padding:2px 7px;border-radius:4px;font-family:'Space Mono',monospace;font-size:8px;flex-shrink:0;}
+.sbt-deep{background:var(--emberd);color:var(--ember);}
+.sbt-shallow{background:var(--s2);color:var(--muted2);}
+.sbt-break{background:var(--saged);color:var(--sage);}
+.sbt-personal{background:var(--goldd);color:var(--gold);}
+
+/* Report actions */
+.report-actions{display:flex;gap:10px;margin-top:4px;}
+.ra-btn{flex:1;padding:14px;border-radius:11px;border:1.5px solid var(--border2);background:transparent;font-family:'Urbanist',sans-serif;font-size:13px;font-weight:500;color:var(--muted2);cursor:pointer;transition:all .15s;}
+.ra-btn:hover{border-color:var(--border3);color:var(--ink);}
+.ra-btn:active{transform:scale(.97);}
+.ra-btn.primary{background:var(--ember);color:white;border-color:var(--ember);}
+.ra-btn.primary:hover{background:#f07448;}
+
+/* Loading skeleton */
+.skeleton{background:var(--s2);border-radius:6px;animation:shimmer 1.5s infinite;}
+@keyframes shimmer{0%,100%{opacity:.4;}50%{opacity:.8;}}
+
+/* Typing cursor */
+.typing-cursor::after{content:'|';animation:blink .7s infinite;color:var(--ember);}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:0;}}
+
+/* Slide animation */
+.slide-up{animation:su .4s cubic-bezier(.4,0,.2,1);}
+@keyframes su{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
+
+@media(max-width:480px){.intro-body,.q-body,.report-body{padding-left:18px;padding-right:18px;}}
+</style>
+</head>
+<body>
+
+<!-- ── INTRO ── -->
+<div class="screen active" id="s-intro">
+  <div class="topnav">
+    <div class="tn-logo">// ai deep work audit</div>
+    <div class="tn-right">Focus Protocol · Tier 3</div>
+  </div>
+  <div class="intro-body">
+    <div class="intro-sup">Powered by Claude AI</div>
+    <h1 class="intro-h">Your personal<br>deep work <em>diagnosis.</em></h1>
+    <p class="intro-sub">20 questions. 15 minutes. A fully personalised protocol built around your exact work patterns, distraction type, energy rhythms, and goals — written by AI, specific to you.</p>
+    <div class="intro-what">
+      <div class="iw-label">What you get</div>
+      <div class="iw-items">
+        <div class="iw-item"><div class="iw-num">01</div><div>A <strong>deep work score</strong> across 6 dimensions — attention depth, phone discipline, planning quality, rest quality, environment, and self-awareness</div></div>
+        <div class="iw-item"><div class="iw-num">02</div><div>Your <strong>custom daily schedule</strong> — specific start times, block durations, and task sequencing built for your life</div></div>
+        <div class="iw-item"><div class="iw-num">03</div><div>A <strong>3-step personalised protocol</strong> — your top three fixes, written for your exact distraction type</div></div>
+        <div class="iw-item"><div class="iw-num">04</div><div>A <strong>curated reading list</strong> — 3 books and 2 techniques matched to your specific gaps</div></div>
+      </div>
+    </div>
+    <button class="start-btn" onclick="startAudit()">Begin my AI audit →</button>
+  </div>
+</div>
+
+<!-- ── QUESTIONS ── -->
+<div class="screen" id="s-questions">
+  <div class="topnav">
+    <div class="tn-logo">// ai deep work audit</div>
+    <div class="tn-right" id="q-nav-right">Question 1 of 20</div>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+  <div class="q-screen">
+    <div class="q-body">
+      <div class="q-meta">
+        <div class="q-section" id="q-section-label">Attention</div>
+        <div class="q-counter" id="q-counter">1 / 20</div>
+      </div>
+      <div class="q-text" id="q-text"></div>
+      <div class="q-sub" id="q-sub"></div>
+      <div class="options-list" id="q-options"></div>
+    </div>
+    <div class="q-footer">
+      <button class="q-back" id="q-back-btn" onclick="prevQ()">← back</button>
+      <button class="q-next" id="q-next-btn" onclick="nextQ()">Continue →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── GENERATING ── -->
+<div class="screen" id="s-generating">
+  <div class="topnav"><div class="tn-logo">// ai deep work audit</div><div class="tn-right">Generating…</div></div>
+  <div class="gen-screen">
+    <div class="gen-pulse"><div class="gen-inner-dot"></div></div>
+    <h2 class="gen-title">Building your<br><em>personal protocol.</em></h2>
+    <div class="gen-status" id="gen-status">Analysing your responses…</div>
+    <div class="gen-steps" id="gen-steps"></div>
+  </div>
+</div>
+
+<!-- ── REPORT ── -->
+<div class="screen" id="s-report">
+  <div class="topnav">
+    <div class="tn-logo">// ai deep work audit</div>
+    <div class="tn-right" id="report-nav-right">Your Report</div>
+  </div>
+  <div class="report-screen">
+    <div class="report-body" id="report-body"></div>
+  </div>
+</div>
+
+<script>
+/* ════════════════════════════════════════════
+   QUESTIONS DATA — 20 questions, 6 sections
+════════════════════════════════════════════ */
+const QUESTIONS = [
+  // ── SECTION 1: ATTENTION ──
+  {
+    section:"Attention depth",
+    text:"How long can you typically sustain focused work before your mind wanders or you switch to something else?",
+    sub:"Think about your last normal workday. Be honest — this is the baseline we're building from.",
+    options:[
+      {label:"Under 5 minutes — I struggle to start without drifting immediately",score:1},
+      {label:"5–15 minutes — I get going but lose the thread quickly",score:2},
+      {label:"15–30 minutes — decent bursts but frequent interruptions",score:4},
+      {label:"30–60 minutes — solid sessions when conditions are right",score:7},
+      {label:"60–90+ minutes — I can enter deep states when I protect the time",score:10},
+    ]
+  },
+  {
+    section:"Attention depth",
+    text:"When you sit down to do important work, how often does the first hour feel genuinely productive — rather than reactive or scattered?",
+    sub:"Not just busy. Actually producing something that required real cognitive effort.",
+    options:[
+      {label:"Almost never — I'm always putting out fires or reacting to things",score:1},
+      {label:"Rarely — maybe one day in five",score:3},
+      {label:"Sometimes — about half my mornings go well",score:5},
+      {label:"Often — I have a system but it breaks down sometimes",score:8},
+      {label:"Almost always — I protect my morning for deep work deliberately",score:10},
+    ]
+  },
+  // ── SECTION 2: PHONE & NOTIFICATIONS ──
+  {
+    section:"Phone behaviour",
+    text:"How do you currently handle notifications during your workday?",
+    sub:"Be specific — what does your phone actually do when you're supposed to be working?",
+    options:[
+      {label:"All notifications on for everything — I check them as they arrive",score:1},
+      {label:"Most notifications on — I try to ignore them but usually check",score:2},
+      {label:"Some notifications off — I've muted a few apps but not systematically",score:5},
+      {label:"Most notifications off — I batch check at scheduled times",score:8},
+      {label:"All notifications off — I check on my own schedule, twice a day maximum",score:10},
+    ]
+  },
+  {
+    section:"Phone behaviour",
+    text:"How many times do you estimate you pick up your phone during a typical work hour?",
+    sub:"Including checks of any kind — messages, social, news, anything.",
+    options:[
+      {label:"I honestly don't track it — it's unconscious and continuous",score:1},
+      {label:"More than 10 times — it's habitual and I know it",score:2},
+      {label:"5–10 times — I'm aware of it but can't seem to stop",score:4},
+      {label:"2–4 times — I try to batch but don't always succeed",score:7},
+      {label:"0–1 times — phone is in another room during focus blocks",score:10},
+    ]
+  },
+  // ── SECTION 3: ENVIRONMENT ──
+  {
+    section:"Environment",
+    text:"Describe your typical work environment during your focus hours.",
+    sub:"Where you actually work — not the ideal, the reality.",
+    options:[
+      {label:"Open office or shared space with constant noise and interruption",score:1},
+      {label:"Variable — sometimes quiet, often not, I have little control",score:3},
+      {label:"Home office but with frequent interruptions from people or noise",score:5},
+      {label:"Mostly quiet — I've set expectations with people around me",score:7},
+      {label:"Fully controlled — a dedicated space designed for deep concentration",score:10},
+    ]
+  },
+  {
+    section:"Environment",
+    text:"How many browser tabs and apps do you typically have open while working?",
+    sub:"Right now, in a typical session — not the ideal you aim for.",
+    options:[
+      {label:"10+ tabs, multiple apps — I multitask heavily across contexts",score:1},
+      {label:"5–10 tabs — I have 'just in case' tabs open constantly",score:3},
+      {label:"3–5 tabs — I try to limit but drift toward more",score:6},
+      {label:"1–3 tabs — I close what I don't need for the current task",score:8},
+      {label:"1 tab — one task, one window, nothing else running",score:10},
+    ]
+  },
+  // ── SECTION 4: PLANNING ──
+  {
+    section:"Planning quality",
+    text:"How do you organise your workday before it starts?",
+    sub:"What does your morning look like before you touch anything work-related?",
+    options:[
+      {label:"I don't — I open email and respond to whatever needs attention first",score:1},
+      {label:"A rough mental list — nothing written or structured",score:3},
+      {label:"A written task list — but no time structure attached to it",score:5},
+      {label:"A prioritised list with rough time estimates for important tasks",score:7},
+      {label:"Full time-blocking — every hour has a specific task assigned before I start",score:10},
+    ]
+  },
+  {
+    section:"Planning quality",
+    text:"When your plan for the day breaks down (it always does) — what typically happens?",
+    sub:"Think about the last time a meeting ran long or something urgent came up.",
+    options:[
+      {label:"The whole day collapses — I never recover my focus",score:1},
+      {label:"Most of the day is lost — I can't seem to re-anchor",score:3},
+      {label:"I lose a couple of hours but eventually get back on track",score:5},
+      {label:"I re-plan the remaining hours and usually salvage most of the day",score:8},
+      {label:"I immediately re-block the remaining hours and continue — plan breaks don't phase me",score:10},
+    ]
+  },
+  // ── SECTION 5: REST & RECOVERY ──
+  {
+    section:"Rest quality",
+    text:"When you finish work for the day, what typically happens to work-related thoughts?",
+    sub:"Be honest about your evenings — not how you'd like them to be.",
+    options:[
+      {label:"Work dominates my evenings — I'm always mentally in it",score:1},
+      {label:"I ruminate heavily — work thoughts intrude constantly",score:3},
+      {label:"Mixed — some evenings fine, many nights I can't switch off",score:5},
+      {label:"I've found ways to wind down — mostly successful",score:7},
+      {label:"I have a shutdown ritual — work stays at work reliably",score:10},
+    ]
+  },
+  {
+    section:"Rest quality",
+    text:"How much genuine solitude — time free from input from other minds — do you have daily?",
+    sub:"Not meditation. Simply time with no podcast, no social feed, no conversation, no content.",
+    options:[
+      {label:"Almost none — I fill every gap with content or conversation",score:1},
+      {label:"Very little — maybe a few minutes, not intentional",score:3},
+      {label:"Some — I get occasional gaps but they're not by design",score:5},
+      {label:"A reliable window — I protect at least 20 minutes most days",score:8},
+      {label:"Substantial — I treat daily solitude as non-negotiable cognitive maintenance",score:10},
+    ]
+  },
+  // ── SECTION 6: SELF-KNOWLEDGE ──
+  {
+    section:"Self-knowledge",
+    text:"How clearly do you understand your own peak focus times — the hours when your cognitive performance is genuinely highest?",
+    sub:"Not when you prefer to work. When your brain actually operates at its best.",
+    options:[
+      {label:"I've never thought about this deliberately",score:1},
+      {label:"I have a vague sense but couldn't specify it accurately",score:3},
+      {label:"I know roughly — morning or afternoon — but haven't verified it",score:6},
+      {label:"I know my peak window and schedule deep work there most days",score:8},
+      {label:"I've tracked my energy patterns and built my entire schedule around them",score:10},
+    ]
+  },
+  {
+    section:"Self-knowledge",
+    text:"What is your primary distraction type — the one that accounts for most of your lost focus time?",
+    sub:"The honest answer, not the polite one.",
+    options:[
+      {label:"Digital-reactive: phone, social media, notifications pulling me away",score:0,tag:"digital"},
+      {label:"Task-switching: jumping between priorities instead of finishing one thing",score:0,tag:"switching"},
+      {label:"Environment: interruptions from people, noise, or physical space",score:0,tag:"environment"},
+      {label:"Internal: anxiety, avoidance, procrastination, mental chatter",score:0,tag:"internal"},
+      {label:"Mixed: genuinely several of these in roughly equal measure",score:0,tag:"mixed"},
+    ]
+  },
+  // ── SECTION 7: WORK HABITS ──
+  {
+    section:"Work habits",
+    text:"How do you currently manage your task list and workload?",
+    sub:"The system (or lack of one) you actually use, not what you aspire to.",
+    options:[
+      {label:"No real system — I react to what comes in and try to remember everything",score:1},
+      {label:"Email inbox as task list — I flag things and work from there",score:2},
+      {label:"A to-do app or list — but it's overwhelming and I avoid looking at it",score:4},
+      {label:"A prioritised task system — I actively manage what's active vs queued",score:7},
+      {label:"Pull-based queue — I maintain active and backlog lists, pull only when ready",score:10},
+    ]
+  },
+  {
+    section:"Work habits",
+    text:"How long does your most important task typically wait before you get to it each day?",
+    sub:"The thing that actually matters most — not the most urgent, the most important.",
+    options:[
+      {label:"It often doesn't happen — other things consume the day",score:1},
+      {label:"Usually after lunch — morning gets eaten by reactive work",score:2},
+      {label:"Mid-morning — after checking email and handling urgent items",score:5},
+      {label:"Within the first two hours — I protect early time for important work",score:8},
+      {label:"First thing — it's the first task I touch before anything else",score:10},
+    ]
+  },
+  // ── SECTION 8: GOALS & PURPOSE ──
+  {
+    section:"Goals & purpose",
+    text:"How clearly defined is your most important professional goal right now?",
+    sub:"Not a vague aspiration — a specific, measurable outcome with a timeline.",
+    options:[
+      {label:"I don't have a clearly defined goal — I'm generally trying to do good work",score:1},
+      {label:"A vague direction — 'do better at X' or 'grow professionally'",score:3},
+      {label:"A reasonably clear goal but without specific measures or timeline",score:5},
+      {label:"A clear goal with a timeline — I review it weekly",score:8},
+      {label:"A precise 90-day goal with weekly milestones — it drives my daily decisions",score:10},
+    ]
+  },
+  {
+    section:"Goals & purpose",
+    text:"How often does your daily work feel directly connected to your most important long-term goals?",
+    sub:"Does what you do today actually move the thing that matters most to you?",
+    options:[
+      {label:"Rarely — most days feel like maintenance and firefighting",score:1},
+      {label:"Occasionally — maybe one meaningful day per week",score:3},
+      {label:"Sometimes — perhaps half my days have real progress",score:5},
+      {label:"Often — most of my deep work connects to what matters",score:8},
+      {label:"Almost always — I've designed my system specifically for this alignment",score:10},
+    ]
+  },
+  // ── SECTION 9: LEARNING ──
+  {
+    section:"Learning & retention",
+    text:"After a significant learning session — reading, a course, a meeting — what do you typically do?",
+    sub:"Not what you should do — what you actually do.",
+    options:[
+      {label:"Nothing specific — I move on and hope I remember the important parts",score:1},
+      {label:"Maybe re-read or highlight — I review what I found interesting",score:2},
+      {label:"Write a quick summary in notes — usually fairly brief",score:5},
+      {label:"Try to recall key points before checking — some active retrieval",score:7},
+      {label:"Close everything and write what I remember from scratch — full active recall",score:10},
+    ]
+  },
+  {
+    section:"Learning & retention",
+    text:"How often do you deliberately revisit material you've learned to strengthen retention?",
+    sub:"Spaced repetition — returning to something days or weeks later to deepen the memory.",
+    options:[
+      {label:"Never — I learn things once and hope they stick",score:1},
+      {label:"Occasionally — if something was particularly important",score:3},
+      {label:"Sometimes — I have a loose system but it's inconsistent",score:5},
+      {label:"Often — I have a practice for reviewing important material",score:7},
+      {label:"Consistently — I use spaced repetition as a core learning practice",score:10},
+    ]
+  },
+  // ── SECTION 10: CONTEXT & AMBITION ──
+  {
+    section:"Context",
+    text:"What best describes your current work context?",
+    sub:"This shapes the specific protocol recommendations.",
+    options:[
+      {label:"Student or full-time learner",score:0,tag:"student"},
+      {label:"Employee in a company (remote or office)",score:0,tag:"employee"},
+      {label:"Freelancer or independent professional",score:0,tag:"freelancer"},
+      {label:"Founder or entrepreneur",score:0,tag:"founder"},
+      {label:"Creative professional (writer, designer, maker)",score:0,tag:"creative"},
+    ]
+  },
+  {
+    section:"Context",
+    text:"What specific outcome are you most trying to achieve through improving your focus?",
+    sub:"The real goal behind wanting better deep work capacity.",
+    options:[
+      {label:"Produce higher-quality work and stop feeling like I'm always behind",score:0,tag:"quality"},
+      {label:"Make faster progress on a specific project or skill",score:0,tag:"progress"},
+      {label:"Reduce the stress and anxiety caused by constant distraction",score:0,tag:"stress"},
+      {label:"Create more space for meaningful work vs administrative noise",score:0,tag:"space"},
+      {label:"Build a long-term high-performance system for my career",score:0,tag:"career"},
+    ]
+  },
+];
+
+/* ════════════════════════════════════════════
+   STATE
+════════════════════════════════════════════ */
+let current = 0;
+let answers = new Array(QUESTIONS.length).fill(null);
+let selected = null;
+
+/* ════════════════════════════════════════════
+   SCREENS
+════════════════════════════════════════════ */
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s => { s.classList.remove('active'); });
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+/* ════════════════════════════════════════════
+   AUDIT FLOW
+════════════════════════════════════════════ */
+function startAudit(){
+  showScreen('s-questions');
+  renderQuestion(0);
+}
+
+function renderQuestion(idx){
+  const q = QUESTIONS[idx];
+  document.getElementById('q-nav-right').textContent = `Question ${idx+1} of ${QUESTIONS.length}`;
+  document.getElementById('q-section-label').textContent = q.section;
+  document.getElementById('q-counter').textContent = `${idx+1} / ${QUESTIONS.length}`;
+  document.getElementById('q-text').textContent = q.text;
+  document.getElementById('q-sub').textContent = q.sub;
+  document.getElementById('progress-fill').style.width = ((idx / QUESTIONS.length) * 100) + '%';
+
+  const opts = document.getElementById('q-options');
+  opts.innerHTML = '';
+  q.options.forEach((opt, i) => {
+    const el = document.createElement('div');
+    el.className = 'opt' + (answers[idx] === i ? ' sel' : '');
+    el.innerHTML = `<div class="opt-dot"></div><div><div class="opt-text">${opt.label}</div></div>`;
+    el.onclick = () => selectOption(i, el);
+    opts.appendChild(el);
+  });
+
+  const nextBtn = document.getElementById('q-next-btn');
+  nextBtn.classList.toggle('ready', answers[idx] !== null);
+  nextBtn.textContent = idx === QUESTIONS.length - 1 ? 'Generate my report →' : 'Continue →';
+  document.getElementById('q-back-btn').style.visibility = idx === 0 ? 'hidden' : 'visible';
+  selected = answers[idx];
+}
+
+function selectOption(i, el){
+  document.querySelectorAll('.opt').forEach(o => o.classList.remove('sel'));
+  el.classList.add('sel');
+  answers[current] = i;
+  selected = i;
+  document.getElementById('q-next-btn').classList.add('ready');
+  document.getElementById('q-next-btn').textContent = current === QUESTIONS.length - 1 ? 'Generate my report →' : 'Continue →';
+  if('vibrate' in navigator) navigator.vibrate(20);
+}
+
+function nextQ(){
+  if(answers[current] === null) return;
+  if(current === QUESTIONS.length - 1){
+    generateReport();
+    return;
+  }
+  current++;
+  renderQuestion(current);
+}
+
+function prevQ(){
+  if(current === 0) return;
+  current--;
+  renderQuestion(current);
+}
+
+/* ════════════════════════════════════════════
+   SCORE CALCULATION
+════════════════════════════════════════════ */
+function calcScores(){
+  const sections = {
+    "Attention depth": [0,1],
+    "Phone behaviour": [2,3],
+    "Environment": [4,5],
+    "Planning quality": [6,7],
+    "Rest quality": [8,9],
+    "Self-knowledge": [10,11],
+    "Work habits": [12,13],
+    "Goals & purpose": [14,15],
+    "Learning & retention": [16,17],
+  };
+  const dims = {};
+  Object.entries(sections).forEach(([name, qIdxs]) => {
+    const scores = qIdxs.map(qi => QUESTIONS[qi].options[answers[qi] || 0].score || 5);
+    dims[name] = Math.round(scores.reduce((a,b) => a+b, 0) / scores.length * 10);
+  });
+  const total = Math.round(Object.values(dims).reduce((a,b) => a+b, 0) / Object.values(dims).length);
+  return { dims, total };
+}
+
+function getDistractType(){
+  const ans = answers[11];
+  if(ans === null) return 'mixed';
+  return QUESTIONS[11].options[ans].tag || 'mixed';
+}
+
+function getWorkContext(){
+  const ans = answers[18];
+  if(ans === null) return 'employee';
+  return QUESTIONS[18].options[ans].tag || 'employee';
+}
+
+function getGoal(){
+  const ans = answers[19];
+  if(ans === null) return 'quality';
+  return QUESTIONS[19].options[ans].tag || 'quality';
+}
+
+function getWakeTime(){
+  // Derive from planning patterns
+  const planQ = answers[6] || 0;
+  if(planQ >= 3) return '6:00';
+  if(planQ >= 2) return '7:00';
+  return '8:00';
+}
+
+/* ════════════════════════════════════════════
+   BUILD CONTEXT FOR AI
+════════════════════════════════════════════ */
+function buildAuditSummary(){
+  const lines = [];
+  QUESTIONS.forEach((q, i) => {
+    const ans = answers[i];
+    if(ans !== null){
+      lines.push(`Q${i+1} [${q.section}]: ${q.text.slice(0,80)}… → "${q.options[ans].label}"`);
+    }
+  });
+  return lines.join('\n');
+}
+
+/* ════════════════════════════════════════════
+   GENERATE REPORT
+════════════════════════════════════════════ */
+async function generateReport(){
+  showScreen('s-generating');
+
+  const { dims, total } = calcScores();
+  const distractType = getDistractType();
+  const workContext = getWorkContext();
+  const goal = getGoal();
+  const auditSummary = buildAuditSummary();
+
+  const genStepsData = [
+    "Scoring your 20 responses across 9 dimensions",
+    "Identifying your primary distraction archetype",
+    "Calculating your optimal focus schedule",
+    "Writing your personalised 3-step protocol",
+    "Selecting your custom resource list",
+  ];
+  const stepsEl = document.getElementById('gen-steps');
+  stepsEl.innerHTML = genStepsData.map((s,i) => `<div class="gen-step" id="gs-${i}"><div class="gs-dot"></div><span>${s}</span></div>`).join('');
+
+  let stepIdx = 0;
+  const stepInterval = setInterval(() => {
+    if(stepIdx < genStepsData.length){
+      if(stepIdx > 0) document.getElementById(`gs-${stepIdx-1}`)?.classList.replace('active','done');
+      document.getElementById(`gs-${stepIdx}`)?.classList.add('active');
+      document.getElementById('gen-status').textContent = genStepsData[stepIdx] + '…';
+      stepIdx++;
+    }
+  }, 800);
+
+  const prompt = `You are a deep work coach and productivity scientist. You have just completed a 20-question diagnostic with a client. Based on their responses, generate a highly personalised deep work protocol report.
+
+AUDIT RESPONSES:
+${auditSummary}
+
+CALCULATED SCORES (0-100 scale):
+${Object.entries(dims).map(([k,v]) => `- ${k}: ${v}/100`).join('\n')}
+- Overall focus score: ${total}/100
+
+KEY PROFILE DATA:
+- Primary distraction type: ${distractType}
+- Work context: ${workContext}
+- Primary goal: ${goal}
+
+Generate a report in the following EXACT JSON structure. All text must be specific to this person's responses — not generic advice:
+
+{
+  "focusArchetype": "A 3-5 word name for their focus archetype (e.g. 'The Reactive Multitasker', 'The Scattered Achiever')",
+  "archetypeDesc": "2 sentences describing their specific pattern based on their answers. Make it feel like you're describing them personally.",
+  "executiveSummary": "3-4 sentences. Describe the specific situation this person is in — what their responses reveal about their relationship with focus. Be direct and specific, not generic. Reference specific answers they gave.",
+  "topStrength": "One specific strength you can see in their responses, in 1-2 sentences.",
+  "topVulnerability": "Their single biggest focus vulnerability in 1-2 sentences. Be specific to their distraction type.",
+  "customSchedule": [
+    {"time": "7:00 – 7:30", "name": "Morning ritual", "type": "personal", "note": "specific instruction"},
+    {"time": "7:30 – 9:00", "name": "Deep work block 1", "type": "deep", "note": "what to work on and why this time"},
+    {"time": "9:00 – 9:15", "name": "Break", "type": "break", "note": "specific break instruction"},
+    {"time": "9:15 – 11:00", "name": "Deep work block 2", "type": "deep", "note": "second priority"},
+    {"time": "11:00 – 12:00", "name": "Shallow tasks", "type": "shallow", "note": "what to batch here"},
+    {"time": "12:00 – 1:00", "name": "Lunch + rest", "type": "break", "note": "specific recovery note"},
+    {"time": "1:00 – 2:30", "name": "Deep work block 3", "type": "deep", "note": "optional based on energy"},
+    {"time": "2:30 – 4:30", "name": "Admin + comms", "type": "shallow", "note": "email, messages, meetings"},
+    {"time": "4:30 – 5:00", "name": "Shutdown ritual", "type": "personal", "note": "specific shutdown instruction"}
+  ],
+  "protocolSteps": [
+    {
+      "num": "01",
+      "type": "deep",
+      "title": "Most important fix — named specifically for their distraction type",
+      "body": "3-4 sentences with very specific, actionable instruction. Reference their specific answers. Include the exact mechanism (why this works neurologically or behaviourally)."
+    },
+    {
+      "num": "02",
+      "type": "habit",
+      "title": "Second most important fix — specific to their work context",
+      "body": "3-4 sentences. Similarly specific. Different from the first fix."
+    },
+    {
+      "num": "03",
+      "type": "system",
+      "title": "The system upgrade they need",
+      "body": "3-4 sentences. The structural change that would most improve their situation. Specific to their planning and goal clarity scores."
+    }
+  ],
+  "resources": [
+    {"type": "book", "title": "Book title", "author": "Author name", "why": "1 sentence — why specifically for this person"},
+    {"type": "book", "title": "Book title", "author": "Author name", "why": "1 sentence"},
+    {"type": "book", "title": "Book title", "author": "Author name", "why": "1 sentence"},
+    {"type": "technique", "title": "Technique name", "why": "1 sentence"},
+    {"type": "technique", "title": "Technique name", "why": "1 sentence"}
+  ],
+  "closingNote": "2-3 sentences. A direct, honest, encouraging closing statement specific to this person's situation and goal. Not generic motivation — specific to what their answers revealed."
+}
+
+CRITICAL: Every field must be specific to this person's actual responses. If they scored low on phone behaviour, the protocol must address that specifically. If they have a founder context, the schedule must acknowledge founder realities. Never write generic productivity advice. Respond ONLY with the JSON object, no markdown, no preamble.`;
+
+  let reportData = null;
+
+  try {
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({
+        model:"claude-sonnet-4-20250514",
+        max_tokens:1800,
+        messages:[{role:"user", content:prompt}]
+      })
+    });
+    const data = await response.json();
+    const raw = data.content?.map(b => b.text||'').join('');
+    const clean = raw.replace(/```json|```/g,'').trim();
+    reportData = JSON.parse(clean);
+  } catch(e){
+    // Fallback report
+    reportData = buildFallbackReport(dims, total, distractType, workContext, goal);
+  }
+
+  clearInterval(stepInterval);
+  // Mark all done
+  for(let i=0;i<genStepsData.length;i++) document.getElementById(`gs-${i}`)?.classList.replace('active','done');
+  document.getElementById('gen-status').textContent = 'Report ready.';
+
+  await new Promise(r => setTimeout(r, 800));
+
+  renderReport(reportData, dims, total);
+  showScreen('s-report');
+}
+
+/* ════════════════════════════════════════════
+   FALLBACK REPORT (if API unavailable)
+════════════════════════════════════════════ */
+function buildFallbackReport(dims, total, distractType, workContext, goal){
+  const archetypes = {
+    digital: "The Digital Reactive",
+    switching: "The Scattered Achiever",
+    environment: "The Environment Victim",
+    internal: "The Anxious Avoider",
+    mixed: "The Fragmented Professional",
+  };
+  const archDesc = {
+    digital: "Your attention is held hostage by your devices. Every notification is a door you walk through — and the cost is 15 minutes each time.",
+    switching: "You start strong but scatter across priorities. The ability to finish one thing before starting another is the core skill you need to develop.",
+    environment: "Your willpower is fighting your environment every day — and environments always win. The solution is not more discipline, it is better design.",
+    internal: "Anxiety and avoidance are your primary focus disruptors. The work feels hard before you start, so you find reasons to delay.",
+    mixed: "Multiple distraction sources compete for your attention. This makes the problem harder to see — but also means quick wins are available on several fronts.",
+  };
+  const protocolFixes = {
+    digital: {
+      title:"Phone surgery — today, not tomorrow",
+      body:"Move every social media app to a folder on page 3 of your phone. Change your lock screen to something that doesn't remind you to check anything. Turn off every notification except calls. The 15-minute recovery cost of each phone check means your current habit is costing you multiple hours of real cognitive work every day."
+    },
+    switching: {
+      title:"The one-task rule with a pull queue",
+      body:"Write your three active tasks on paper right now. Everything else goes on a backlog list. You are not allowed to start task 4 until one of the three is complete. This is pull-based task management — and it is how the highest-output professionals work. Each task switch costs your brain 15 minutes to rebuild the neural context. Stop paying that tax."
+    },
+    environment: {
+      title:"Claim a dedicated focus space",
+      body:"Identify one specific physical location for deep work — not your usual desk, but a designated space. Tell everyone around you that when you are there, you are unavailable. The brain builds Pavlovian associations between place and cognitive state. Within two weeks, entering that space will trigger focus automatically."
+    },
+    internal: {
+      title:"The 5-minute brain dump before every session",
+      body:"Before each focus block, take 5 minutes to write every open loop, worry, and unfinished thought onto paper. This externalises the anxiety — your brain stops 'holding' these tasks and releases cognitive resources for actual work. The Zeigarnik effect means unfinished thoughts compete for attention until they are captured."
+    },
+    mixed: {
+      title:"The distraction audit — 3 days of real data",
+      body:"For the next 3 days, tap a tally counter every time you get distracted. Categorise each one: phone, notification, person, internal, or boredom. By day 3 you will have a precise map of your top two sources. Fix those two and you eliminate 80% of your distraction tax."
+    }
+  };
+  const fix = protocolFixes[distractType] || protocolFixes.mixed;
+  const scoreColor = total >= 70 ? '#6aafaa' : total >= 45 ? '#e8c46a' : '#e8623a';
+  return {
+    focusArchetype: archetypes[distractType] || "The Fragmented Professional",
+    archetypeDesc: archDesc[distractType] || archDesc.mixed,
+    executiveSummary: `Your overall deep work score of ${total}/100 tells a specific story. ${total >= 70 ? 'You have strong foundations but specific gaps that are limiting your ceiling.' : total >= 45 ? 'You have the awareness and some of the habits, but the infrastructure is not yet solid enough to sustain consistent deep work.' : 'Your current work environment and habits are actively fighting against concentrated effort. The good news: the fixes are structural, not motivational.'} Your lowest scoring dimension is ${Object.entries(dims).sort((a,b) => a[1]-b[1])[0][0]}, which is where the highest leverage lies.`,
+    topStrength: `Your self-awareness is genuine — you know where the problems are. That clarity is the foundation that makes systematic improvement possible.`,
+    topVulnerability: `Your primary vulnerability is ${distractType === 'digital' ? 'phone and notification dependency — each check costing you far more than the check itself.' : distractType === 'switching' ? 'task fragmentation — you are spreading your attention across too many active fronts simultaneously.' : 'an environment that is not designed for the work you are trying to do.'}`,
+    customSchedule:[
+      {time:"7:00–7:30",name:"Morning ritual",type:"personal",note:"No phone. Water, light, brief walk. This primes your brain for focus before any input arrives."},
+      {time:"7:30–9:00",name:"Deep work block 1",type:"deep",note:"Your most cognitively demanding task. Phone in another room. Close everything except what you need."},
+      {time:"9:00–9:15",name:"Break",type:"break",note:"No phone. Walk, sit, look out a window. Default mode network activation — your brain consolidates."},
+      {time:"9:15–11:00",name:"Deep work block 2",type:"deep",note:"Second most important task. Resist checking messages until 11."},
+      {time:"11:00–12:00",name:"Shallow tasks",type:"shallow",note:"Email, Slack, messages, admin — all batched here. Not before."},
+      {time:"12:00–1:00",name:"Lunch + rest",type:"break",note:"Offline. No content consumption. Let your morning's work consolidate."},
+      {time:"1:00–2:30",name:"Deep work block 3",type:"deep",note:"Optional based on afternoon energy. Skip if low — do shallow instead."},
+      {time:"2:30–4:30",name:"Admin and comms",type:"shallow",note:"Meetings, responses, planning for tomorrow."},
+      {time:"4:30–5:00",name:"Shutdown ritual",type:"personal",note:"Brain dump, tomorrow's top task, close everything. Say: 'Shutdown complete.'"},
+    ],
+    protocolSteps:[
+      {num:"01",type:"deep",title:fix.title,body:fix.body},
+      {num:"02",type:"habit",title:"Install the shutdown ritual — tonight",body:"Run the shutdown ritual every evening this week. Write every unfinished task, set tomorrow's top task, close everything, and say aloud: 'Shutdown complete.' This closes the Zeigarnik loops that cause evening rumination and next-morning anxiety. Your sleep quality and morning focus will both improve within 3–5 days."},
+      {num:"03",type:"system",title:"Time-block your week in advance",body:`Every Sunday spend 20 minutes blocking your next week. Deep work blocks go in first — at least three 90-minute sessions. Everything else fills the gaps. ${dims['Planning quality'] < 50 ? 'Your current planning score suggests this single change would have the largest structural impact on your daily output.' : 'Your planning awareness is already solid — now formalise it into a weekly ritual that happens before the week, not during it.'}` }
+    ],
+    resources:[
+      {type:"book",title:"Deep Work",author:"Cal Newport",why:"The foundational text for your situation — the philosophy and practical protocols are directly applicable to your profile."},
+      {type:"book",title:"Atomic Habits",author:"James Clear",why:"The identity-based habit framework will help you make these changes structural rather than willpower-dependent."},
+      {type:"book",title:"When",author:"Daniel Pink",why:"Understanding your biological peak performance window will help you schedule deep work when it actually works with your brain."},
+      {type:"technique",title:"Time blocking",why:"Assigning every hour a specific job before your day starts is the single highest-leverage change available to you."},
+      {type:"technique",title:"Active recall after sessions",why:"Close your notes after every learning session and write what you remember — this creates retention that re-reading never achieves."},
+    ],
+    closingNote:`Your ${total}/100 score is a starting point, not a verdict. The pattern your responses reveal is entirely fixable — and the fixes are structural, not motivational. You do not need more willpower. You need better architecture. Start with the first protocol step today.`
+  };
+}
+
+/* ════════════════════════════════════════════
+   RENDER REPORT
+════════════════════════════════════════════ */
+function renderReport(data, dims, total){
+  const scoreColor = total >= 70 ? '#6aafaa' : total >= 45 ? '#e8c46a' : '#e8623a';
+  const circ = 2 * Math.PI * 44;
+  const offset = circ - (total/100)*circ;
+
+  const dimsHtml = Object.entries(dims).map(([name, score]) => {
+    const pctColor = score >= 70 ? '#6aafaa' : score >= 45 ? '#e8c46a' : '#e8623a';
+    return `<div class="dim-row">
+      <div class="dim-top">
+        <div class="dim-name">${name}</div>
+        <div class="dim-score" style="color:${pctColor}">${score}</div>
+      </div>
+      <div class="dim-track"><div class="dim-fill" style="width:0%;background:${pctColor}" data-w="${score}%"></div></div>
+    </div>`;
+  }).join('');
+
+  const scheduleHtml = (data.customSchedule || []).map(row => {
+    const typeClass = `sbt-${row.type}`;
+    return `<div class="sc-row">
+      <div class="sc-time">${row.time}</div>
+      <div class="sc-block">
+        <div class="sc-block-name">${row.name}</div>
+        ${row.note ? `<div style="font-family:'Space Mono',monospace;font-size:8px;color:var(--muted2);margin-top:3px;">${row.note}</div>` : ''}
+      </div>
+      <div class="sc-block-type ${typeClass}">${row.type}</div>
+    </div>`;
+  }).join('');
+
+  const protocolHtml = (data.protocolSteps || []).map(step => {
+    const cls = `ps-${step.type}`;
+    return `<div class="ps ${cls}">
+      <div class="ps-num">${step.num}</div>
+      <div class="ps-title">${step.title}</div>
+      <div class="ps-body">${step.body}</div>
+    </div>`;
+  }).join('');
+
+  const resourcesHtml = (data.resources || []).map(r => {
+    const icon = r.type === 'book' ? '📚' : '⚡';
+    const col = r.type === 'book' ? 'var(--gold)' : 'var(--sage)';
+    return `<div style="display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);">
+      <div style="font-size:16px;flex-shrink:0;margin-top:1px;">${icon}</div>
+      <div style="flex:1;">
+        <div style="font-size:13px;font-weight:500;color:${col};">${r.title}${r.author ? ` <span style="font-weight:400;color:var(--muted2);">— ${r.author}</span>` : ''}</div>
+        <div style="font-size:12px;color:var(--muted2);margin-top:3px;line-height:1.5;">${r.why}</div>
+      </div>
+    </div>`;
+  }).join('');
+
+  const body = document.getElementById('report-body');
+  body.innerHTML = `
+    <div class="rpt-hero slide-up">
+      <div class="rpt-eyebrow">AI Deep Work Audit — Personal Protocol</div>
+      <h1 class="rpt-title">Your <em>personalised</em><br>deep work report.</h1>
+      <div class="rpt-meta">Generated from your 20 responses · ${new Date().toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'})}</div>
+    </div>
+
+    <div class="score-section slide-up">
+      <div class="score-ring-wrap">
+        <svg class="sr-svg" width="100" height="100" viewBox="0 0 100 100">
+          <circle class="sr-bg" cx="50" cy="50" r="44"/>
+          <circle class="sr-fill" id="report-ring" cx="50" cy="50" r="44"
+            stroke="${scoreColor}" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${circ.toFixed(1)}"/>
+        </svg>
+        <div class="sr-center">
+          <div class="sr-num" style="color:${scoreColor}" id="score-anim">0</div>
+          <div class="sr-max">/ 100</div>
+        </div>
+      </div>
+      <div class="score-info">
+        <div class="si-label">Your archetype</div>
+        <div class="si-type">${data.focusArchetype || 'Deep Work Practitioner'}</div>
+        <div class="si-desc">${data.archetypeDesc || ''}</div>
+      </div>
+    </div>
+
+    <div class="ai-block slide-up">
+      <div class="ab-header">
+        <div class="ab-icon" style="background:var(--emberd);">🔍</div>
+        <div class="ab-label">Executive summary</div>
+      </div>
+      <div class="ab-content"><p>${data.executiveSummary || ''}</p></div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;" class="slide-up">
+      <div class="ai-block" style="margin-bottom:0;">
+        <div class="ab-header"><div class="ab-icon" style="background:var(--saged);">💪</div><div class="ab-label">Strength</div></div>
+        <div class="ab-content"><p style="font-size:13px;">${data.topStrength || ''}</p></div>
+      </div>
+      <div class="ai-block" style="margin-bottom:0;">
+        <div class="ab-header"><div class="ab-icon" style="background:var(--emberd);">⚠️</div><div class="ab-label">Vulnerability</div></div>
+        <div class="ab-content"><p style="font-size:13px;">${data.topVulnerability || ''}</p></div>
+      </div>
+    </div>
+
+    <div class="dims-card slide-up">
+      <div class="dims-title">Your scores across 9 dimensions</div>
+      ${dimsHtml}
+    </div>
+
+    <div class="slide-up" style="font-family:'Space Mono',monospace;font-size:8px;color:var(--muted2);letter-spacing:.12em;text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;gap:8px;">
+      <span style="display:inline-block;width:16px;height:1px;background:var(--ember);opacity:.5;"></span>Your custom schedule
+    </div>
+    <div class="schedule-card slide-up">
+      <div class="sc-header"><div class="sc-title">DAILY SCHEDULE — BUILT FOR YOU</div></div>
+      <div class="sc-rows">${scheduleHtml}</div>
+    </div>
+
+    <div class="slide-up" style="font-family:'Space Mono',monospace;font-size:8px;color:var(--muted2);letter-spacing:.12em;text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;gap:8px;">
+      <span style="display:inline-block;width:16px;height:1px;background:var(--ember);opacity:.5;"></span>Your 3-step protocol
+    </div>
+    <div class="protocol-steps slide-up">${protocolHtml}</div>
+
+    <div class="ai-block slide-up" style="margin-top:16px;">
+      <div class="ab-header"><div class="ab-icon" style="background:var(--goldd);">📚</div><div class="ab-label">Custom resource list</div></div>
+      <div>${resourcesHtml}</div>
+    </div>
+
+    <div class="ai-block slide-up" style="background:var(--emberd);border-color:var(--emberm);">
+      <div class="ab-header"><div class="ab-icon" style="background:rgba(232,98,58,.15);">💬</div><div class="ab-label">A direct word</div></div>
+      <div class="ab-content"><p style="font-style:italic;font-family:'Libre Baskerville',serif;font-size:15px;line-height:1.7;">${data.closingNote || ''}</p></div>
+    </div>
+
+    <div class="report-actions slide-up">
+      <button class="ra-btn primary" onclick="copyReport()">Copy report</button>
+      <button class="ra-btn" onclick="retakeAudit()">Retake audit</button>
+    </div>`;
+
+  document.getElementById('report-nav-right').textContent = `Score: ${total}/100`;
+
+  // Animate ring
+  setTimeout(() => {
+    document.getElementById('report-ring').style.strokeDashoffset = offset;
+    let n = 0;
+    const step = () => {
+      n = Math.min(n + Math.ceil(total/40), total);
+      const el = document.getElementById('score-anim');
+      if(el) el.textContent = n;
+      if(n < total) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }, 300);
+
+  // Animate bars
+  setTimeout(() => {
+    document.querySelectorAll('.dim-fill').forEach(el => {
+      el.style.width = el.dataset.w;
+    });
+  }, 400);
+}
+
+function copyReport(){
+  const body = document.getElementById('report-body');
+  const text = body ? body.innerText.slice(0, 2000) : 'Report not available';
+  if(navigator.clipboard) navigator.clipboard.writeText('My AI Deep Work Audit\n\n' + text + '\n\nGenerated by Focus Protocol · focusprotocol.co/audit');
+  const btn = event.target;
+  btn.textContent = '✓ Copied';
+  setTimeout(() => btn.textContent = 'Copy report', 2500);
+}
+
+function retakeAudit(){
+  answers = new Array(QUESTIONS.length).fill(null);
+  current = 0;
+  selected = null;
+  showScreen('s-intro');
+}
+</script>
+</body>
+</html>
